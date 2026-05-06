@@ -1,0 +1,73 @@
+colors = ["Red", "Green", "Blue"]
+
+graph = {
+    "WA": ["NT", "SA"],
+    "NT": ["WA", "SA", "Q"],
+    "SA": ["WA", "NT", "Q", "NSW", "V"],
+    "Q": ["NT", "SA", "NSW"],
+    "NSW": ["Q", "SA", "V"],
+    "V": ["SA", "NSW"],
+    "T": []
+}
+
+
+def is_valid(region, color, assignment):
+    for neighbor in graph[region]:
+        if neighbor in assignment and assignment[neighbor] == color:
+            return False
+    return True
+
+
+def mrv(assignment):
+    unassigned = [v for v in graph if v not in assignment]
+
+    def remaining_values(var):
+        return sum(1 for c in colors if is_valid(var, c, assignment))
+
+    return min(unassigned, key=remaining_values)
+
+
+def lcv(var, assignment):
+    def impact(color):
+        impact_score = 0
+        assignment[var] = color
+        for neighbor in graph[var]:
+            if neighbor not in assignment:
+                remaining = sum(
+                    1 for c in colors if is_valid(neighbor, c, assignment)
+                )
+                impact_score += remaining
+        del assignment[var]
+        return impact_score
+    valid_colors = [c for c in colors if is_valid(var, c, assignment)]
+    return sorted(valid_colors, key=impact, reverse=True)
+
+
+def backtrack(assignment):
+
+    if len(assignment) == len(graph):
+        return assignment
+
+    var = mrv(assignment)
+
+    for value in lcv(var, assignment):
+        assignment[var] = value
+
+        result = backtrack(assignment)
+        if result:
+            return result
+
+        del assignment[var]
+
+    return None
+
+
+solution = backtrack({})
+
+print("\nSolution:\n")
+
+if solution:
+    for region in graph:
+        print(region, ":", solution[region])
+else:
+    print("No solution found")
